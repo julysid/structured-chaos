@@ -11,6 +11,21 @@
   </style>
 </head>
 <body>
-  <iframe src="./scene.html" title="Structured Chaos — interactive scene" loading="eager" allow="autoplay"></iframe>
+  <iframe id="scene" src="./scene.html" title="Structured Chaos — 3D scene" loading="eager" allow="autoplay"></iframe>
+  <script>
+    const scene=document.getElementById('scene');
+    let reveal=0;
+    window.addEventListener('message',function(event){
+      if(event.source===scene.contentWindow){
+        if(event.data && event.data.type==='sc-clock') window.parent.postMessage(event.data,'*');
+      }else if(event.data && event.data.type==='sc-reveal'){
+        reveal=Math.max(0,Math.min(1,Number(event.data.value)||0));
+        scene.contentWindow?.postMessage({type:'sc-reveal',value:reveal},'*');
+      }
+    });
+    scene.addEventListener('load',function(){
+      scene.contentWindow?.postMessage({type:'sc-reveal',value:reveal},'*');
+    });
+  </script>
 </body>
 </html>
